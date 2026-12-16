@@ -79,7 +79,7 @@ impl Ulps for f32 {
     }
 
     fn next(&self) -> Self {
-        if self.is_infinite() && *self > 0.0 {
+        if self.is_nan() || (self.is_infinite() && *self > 0.0) {
             *self
         } else if *self == -0.0 && self.is_sign_negative() {
             0.0
@@ -95,7 +95,7 @@ impl Ulps for f32 {
     }
 
     fn prev(&self) -> Self {
-        if self.is_infinite() && *self < 0.0 {
+        if self.is_nan() || (self.is_infinite() && *self < 0.0) {
             *self
         } else if *self == 0.0 && self.is_sign_positive() {
             -0.0
@@ -174,7 +174,7 @@ impl Ulps for f64 {
     }
 
     fn next(&self) -> Self {
-        if self.is_infinite() && *self > 0.0 {
+        if self.is_nan() || (self.is_infinite() && *self > 0.0) {
             *self
         } else if *self == -0.0 && self.is_sign_negative() {
             0.0
@@ -190,7 +190,7 @@ impl Ulps for f64 {
     }
 
     fn prev(&self) -> Self {
-        if self.is_infinite() && *self < 0.0 {
+        if self.is_nan() || (self.is_infinite() && *self < 0.0) {
             *self
         } else if *self == 0.0 && self.is_sign_positive() {
             -0.0
@@ -249,4 +249,48 @@ fn f64_ulps_test6() {
     assert_eq!(zero.prev(), negzero);
     assert!(negzero.prev() < 0.0);
     assert!(zero.next() > 0.0);
+}
+
+#[test]
+fn f32_next_prev_preserve_nan() {
+    let nans = [
+        f32::NAN,
+        -f32::NAN,
+        f32::from_bits(0x7f80_0001), // smallest positive signaling NaN
+        f32::from_bits(0xff80_0001), // smallest negative signaling NaN
+        f32::from_bits(0x7fff_ffff), // largest positive NaN
+        f32::from_bits(0xffff_ffff), // largest negative NaN
+    ];
+    for nan in nans {
+        assert!(nan.next().is_nan());
+        assert_eq!(nan.next().to_bits(), nan.to_bits());
+        assert!(nan.prev().is_nan());
+        assert_eq!(nan.prev().to_bits(), nan.to_bits());
+    }
+    assert_eq!(f32::INFINITY.next(), f32::INFINITY);
+    assert_eq!(f32::INFINITY.prev(), f32::MAX);
+    assert_eq!(f32::NEG_INFINITY.prev(), f32::NEG_INFINITY);
+    assert_eq!(f32::NEG_INFINITY.next(), f32::MIN);
+}
+
+#[test]
+fn f64_next_prev_preserve_nan() {
+    let nans = [
+        f64::NAN,
+        -f64::NAN,
+        f64::from_bits(0x7ff0_0000_0000_0001), // smallest positive signaling NaN
+        f64::from_bits(0xfff0_0000_0000_0001), // smallest negative signaling NaN
+        f64::from_bits(0x7fff_ffff_ffff_ffff), // largest positive NaN
+        f64::from_bits(0xffff_ffff_ffff_ffff), // largest negative NaN
+    ];
+    for nan in nans {
+        assert!(nan.next().is_nan());
+        assert_eq!(nan.next().to_bits(), nan.to_bits());
+        assert!(nan.prev().is_nan());
+        assert_eq!(nan.prev().to_bits(), nan.to_bits());
+    }
+    assert_eq!(f64::INFINITY.next(), f64::INFINITY);
+    assert_eq!(f64::INFINITY.prev(), f64::MAX);
+    assert_eq!(f64::NEG_INFINITY.prev(), f64::NEG_INFINITY);
+    assert_eq!(f64::NEG_INFINITY.next(), f64::MIN);
 }
