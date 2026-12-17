@@ -1,6 +1,6 @@
-use ordered_float::OrderedFloat;
 use crate::{ApproxEq, ApproxEqUlps, Ulps};
 use crate::{F32Margin, F64Margin};
+use ordered_float::OrderedFloat;
 
 impl ApproxEq for OrderedFloat<f32> {
     type Margin = F32Margin;
