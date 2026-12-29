@@ -130,6 +130,17 @@ impl ApproxEq for f32 {
 }
 
 #[test]
+fn epsilon_includes_its_boundary_for_f32() {
+    let epsilon = 0.125_f32;
+    let outside = f32::from_bits(epsilon.to_bits() + 1);
+    let margin = (epsilon, 0);
+    for sign in [-1.0, 1.0] {
+        assert!(0.0_f32.approx_eq(sign * epsilon, margin));
+        assert!(!0.0_f32.approx_eq(sign * outside, margin));
+    }
+}
+
+#[test]
 fn f32_approx_eq_test1() {
     let f: f32 = 0.0_f32;
     let g: f32 = -0.0000000000000005551115123125783_f32;
@@ -256,6 +267,17 @@ impl ApproxEq for f64 {
                 saturating_abs_i64!(diff) <= margin.ulps
             }
         }
+    }
+}
+
+#[test]
+fn epsilon_includes_its_boundary_for_f64() {
+    let epsilon = 0.125_f64;
+    let outside = f64::from_bits(epsilon.to_bits() + 1);
+    let margin = (epsilon, 0);
+    for sign in [-1.0, 1.0] {
+        assert!(0.0_f64.approx_eq(sign * epsilon, margin));
+        assert!(!0.0_f64.approx_eq(sign * outside, margin));
     }
 }
 
